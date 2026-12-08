@@ -13,7 +13,18 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="nm" style="display:none;position:fixed;inset:0;background:rgba(24,14,26,.72);align-items:center;justify-content:center;z-index:5;touch-action:auto">
+ <div style="background:#30202b;border:1.5px solid rgba(240,207,122,.55);border-radius:16px;padding:22px 20px;width:min(86vw,360px);text-align:center;font-family:Georgia,'Times New Roman',serif;color:#f1e1c1;box-shadow:0 10px 40px rgba(0,0,0,.5)">
+  <div id="nmt" style="font-size:24px;font-weight:bold;margin-bottom:6px">Name your painter</div>
+  <div style="font-size:13px;color:#e8c9a0;margin-bottom:16px">Who walks the ink road?</div>
+  <input id="nmi" maxlength="14" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;font:bold 22px Georgia,serif;text-align:center;padding:10px;border-radius:10px;border:1.5px solid rgba(240,207,122,.55);background:#46303e;color:#f1e1c1;outline:none;user-select:text;-webkit-user-select:text">
+  <div style="display:flex;gap:10px;margin-top:16px">
+   <button id="nmr" style="flex:1;font:bold 16px Georgia,serif;padding:12px;border-radius:10px;border:1.5px solid rgba(240,207,122,.55);background:#4a3445;color:#f1e1c1">Random</button>
+   <button id="nmo" style="flex:1;font:bold 16px Georgia,serif;padding:12px;border-radius:10px;border:1.5px solid #f0cf7a;background:linear-gradient(#e69473,#bd6350);color:#fff6e4">Confirm</button>
+  </div></div></div>
+
 <script src="art.js"></script>
+<script src="chars.js"></script>
 <script src="logic.js"></script>
 <script src="main.js"></script>
 </body>
