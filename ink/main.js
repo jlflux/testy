@@ -219,7 +219,9 @@ function renderPlay(){
   // bars under the arena
   const by=PLAY_WL+20;
   bar(22,by,236,16,B.hp/B.maxhp,'#7fc0a0',(G.name||'Painter')+'  '+Math.ceil(B.hp)+'/'+B.maxhp);
-  const lab=B.type==='foe'?e.name+'  '+Math.ceil(Math.max(0,f.shown))+'/'+e.max:e.name;
+  let lab;if(B.type==='foe')lab=e.name+'  '+Math.ceil(Math.max(0,f.shown))+'/'+e.max;
+  else if(B.type==='blot')lab=e.name+' · clear the ink blots: '+B.blotsLeft+' left';
+  else{let n=0,d=0;for(const q of B.coll){n+=Math.min(q.got,q.need);d+=q.need}lab=e.name+' · pigments '+n+'/'+d}
   bar(282,by,236,16,barFrac(),e.shield>0?'#9fd8d0':C.coral,lab);
   if(e.shield>0){g.fillStyle='rgba(159,216,208,.9)';rr(g,282,by-3,236*clamp(e.shield/e.max,0,1),4,2);g.fill()}
   // enemy ability chips
@@ -236,7 +238,7 @@ function renderPlay(){
     if(q.k==='ring'||q.k==='orb'){const p=cellPos(q.x,q.y);g.strokeStyle=C.brass2;g.lineWidth=6;g.beginPath();g.arc(p.x,p.y,B.cs*(q.k==='orb'?3:2)*(1-q.l*1.5),0,TAU);g.stroke()}
     if(q.k==='sq'){const k=1+(.55-q.l)*1.4,cx0=B.ox+(q.x+1)*B.cs,cy0=B.oy+(q.y+1)*B.cs,sz=B.cs*k;g.strokeStyle=C.brass2;g.lineWidth=5;g.strokeRect(cx0-sz,cy0-sz,sz*2,sz*2)}
     g.restore()}
-  if(B.intro>0){g.save();g.globalAlpha=Math.min(1,B.intro*1.2);panelBox(50,150,440,128,'rgba(46,30,42,.92)');text('Level '+B.n,W/2,180,30,C.cream,'center','bold',0);text(e.name+' appears!',W/2,214,20,'#ffb89e','center','bold');text(LEVEL_NAMES[B.type]+'  ·  '+ENEMY_TIP[e.kind],W/2,244,13,'#f0cf9a','center','bold');g.restore()}
+  if(B.intro>0){g.save();g.globalAlpha=Math.min(1,B.intro*1.2);panelBox(50,150,440,128,'rgba(46,30,42,.92)');text('Level '+B.n,W/2,180,30,C.cream,'center','bold',0);text(e.name+' appears!',W/2,214,20,'#ffb89e','center','bold');text(B.type==='blot'?'Clear tiles ON the dark blots to cleanse them':B.type==='collect'?'Collect the pigments shown at the top':ENEMY_TIP[e.kind],W/2,244,13,'#f0cf9a','center','bold');g.restore()}
   if(B.n<=2&&B.intro<=0&&!B.busy&&B.moves>=B.movesMax-1)text('Swipe to swap · match 3, or a 2×2 square for a bonus!',W/2,950,14,C.cream,'center','bold',4);
   if(B.skillMode)text('Tap a tile for '+SKILLS[B.skillMode].n,W/2,362,17,C.brass2,'center','bold',4);
   if(B.result)drawResult();
@@ -255,6 +257,9 @@ function drawBoard(){
   for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){if(!B.blot[y][x])continue;const p=cellPos(x,y),r=cs*.46;g.fillStyle='rgba(20,10,22,.78)';g.beginPath();for(let i=0;i<14;i++){const a=i/14*TAU,rr_=r*(.8+.22*Math.sin(i*2.7+x*3+y));i?g.lineTo(p.x+Math.cos(a)*rr_,p.y+Math.sin(a)*rr_):g.moveTo(p.x+Math.cos(a)*rr_,p.y+Math.sin(a)*rr_)}g.closePath();g.fill()}
   // tiles
   for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){const t=B.tiles[y][x];if(t)drawTile(t)}
+  for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++){if(!B.blot[y][x])continue;const p=cellPos(x,y),r=cs*.47,pu=.5+.5*Math.sin(tm*4+x+y);
+    g.fillStyle='rgba(22,10,26,.62)';g.beginPath();for(let i=0;i<14;i++){const a=i/14*TAU,rr_=r*(.82+.2*Math.sin(i*2.7+x*3+y));i?g.lineTo(p.x+Math.cos(a)*rr_,p.y+Math.sin(a)*rr_):g.moveTo(p.x+Math.cos(a)*rr_,p.y+Math.sin(a)*rr_)}g.closePath();g.fill();
+    g.strokeStyle='rgba(233,114,90,'+(.45+.4*pu)+')';g.lineWidth=2.4;g.setLineDash([5,4]);g.beginPath();g.arc(p.x,p.y,cs*.46,tm*.8,tm*.8+TAU);g.stroke();g.setLineDash([])}
   if(B.sel){const p=cellPos(B.sel[0],B.sel[1]);g.strokeStyle=C.brass2;g.lineWidth=3;rr(g,p.x-cs/2+2,p.y-cs/2+2,cs-4,cs-4,8);g.stroke()}
   if(B.hint&&!B.busy){const al=.5+.4*Math.sin(tm*6);g.strokeStyle='rgba(255,226,150,'+al+')';g.lineWidth=3;for(const h of B.hint){const p=cellPos(h[0],h[1]);rr(g,p.x-cs/2+3,p.y-cs/2+3,cs-6,cs-6,8);g.stroke()}}
   // particles & popups
@@ -444,7 +449,7 @@ function step(dt){
     if(B.type==='foe'&&B.enemy.hp<=0&&f.target<=0&&f.shown<1&&!f.dead)f.dead=.001;
     if(f.dead>0&&f.dead<1){f.dead=Math.min(1,f.dead+dt*.8);if(Math.random()<dt*50)burst(B.ex+(Math.random()-.5)*B.er*1.4,B.ey+(Math.random()-.5)*B.er*1.4,'#2c1d29',3,120)}
     if(B.result)B.resultT+=dt;
-    if(!B.busy&&!B.result&&B.intro<=0){B.idle+=dt;if(B.idle>6&&!B.hint){const m=findMoves();if(m.length)B.hint=m[Math.random()*m.length|0]}}
+    if(!B.busy&&!B.result&&B.intro<=0){B.idle+=dt;if(B.idle>6&&!B.hint){let m=findMoves();if(B.type==='blot'){const mb=m.filter(mv=>mv.some(c=>B.blot[c[1]][c[0]]));if(mb.length)m=mb}if(m.length)B.hint=m[Math.random()*m.length|0]}}
   }
   if(toastT>0)toastT-=dt;
 }
